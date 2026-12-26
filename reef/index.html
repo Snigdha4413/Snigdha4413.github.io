@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snigdha's reef</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A pixel fishing game by Snigdha Mishra. Every fish is one of her projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same colours as the portfolio: ink, paper, pink, sun. The sea does the rest. */
+:root{color-scheme:light;--ink:#241247;--paper:#fffaf0;--pink:#e8548a;--deep:#a83468;--sun:#f6d55c;--sea:#1a1a5e;--px:"Pixelify Sans","Courier New",monospace}
+*{box-sizing:border-box;min-width:0;font-variant-ligatures:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip;font-variant-ligatures:none}
+h1,h2,h3{font-family:var(--px);font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:500 18px/1.1 var(--px);text-decoration:none;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn:hover{background:var(--sun)}.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.main{background:var(--deep);color:#fff}.btn.main:hover{background:var(--ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#reef{position:fixed;inset:0;overflow:hidden}
+#sea{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.bar{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;padding:16px 20px;pointer-events:none}
+.bar h1{font-size:clamp(30px,4.6vw,52px);color:var(--ink)}
+.bar p{font:500 18px/1.25 var(--px);margin-top:4px}
+.bar nav{display:flex;gap:10px;pointer-events:auto;align-self:flex-start}
+.foot{position:absolute;inset:auto 20px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}
+.log{display:flex;gap:18px;font:500 19px/1.2 var(--px);background:var(--ink);color:#fff;padding:9px 14px}
+.log b{color:var(--sun)}
+.say{max-width:420px;font:500 18px/1.25 var(--px);background:var(--ink);color:#fff;padding:9px 14px}
+@media(max-width:640px){.bar{padding:12px}.bar h1{font-size:30px}.bar p{font-size:16px}.btn{padding:6px 12px;font-size:17px}
+.foot{inset:auto 12px 10px;flex-direction:column;align-items:stretch;gap:0}.log{font-size:16px;padding:8px 12px 2px}.say{max-width:none;font-size:15px;padding:0 12px 8px}}
+</style>
+<main id="reef">
+  <canvas id="sea" tabindex="0" role="application" aria-label="Fishing game. Left and right arrows move the boat, space drops the hook. Every project is also under Project list."></canvas>
+  <header class="bar">
+    <div><h1>Snigdha Mishra</h1><p>Click a fish to open a project</p></div>
+    <nav><button class="btn" id="b-list">Project list</button><a class="btn main" href="#about">About me</a></nav>
+  </header>
+  <div class="foot"><div class="log"><span>Projects <b id="n">0</b> of 9</span><span>Score <b id="pts">0</b></span></div>
+  <div class="say" id="say" role="status">Cast for points. Mind the jellyfish.</div></div>
+</main>
+
+<style>
+dialog{border:4px solid var(--ink);padding:0;background:var(--paper);color:var(--ink);width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 8px 0 var(--ink)}
+dialog::backdrop{background:#16144fb3}
+.tank{display:grid;place-items:center;height:190px;background:linear-gradient(#17778f,#214a97)}
+.tank canvas{image-rendering:pixelated;max-width:80%}
+.in{padding:22px 26px 26px}.in h2{font-size:36px}.in .kind{font:500 18px/1.3 var(--px);color:var(--deep);margin:4px 0 12px}
+.fact{margin:14px 0;padding:12px 16px;background:var(--sun);font-weight:500}
+.tools{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:4px 16px;font:500 17px/1.4 var(--px)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.all{list-style:none;margin:16px 0 22px;padding:0}.all li{border-top:2px solid #24124726}
+.all button{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;width:100%;padding:8px 4px;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.all button:hover{background:var(--sun)}.all canvas{image-rendering:pixelated;justify-self:center}
+.all b{display:block;font:500 21px/1.2 var(--px)}.all span{font-size:14px}
+</style>
+<dialog id="card" aria-labelledby="c-name">
+  <div class="tank"><canvas id="c-fish"></canvas></div>
+  <div class="in"><h2 id="c-name"></h2><p class="kind" id="c-kind"></p><p id="c-text"></p><p class="fact" id="c-fact"></p><ul class="tools" id="c-tools"></ul>
+  <div class="row"><a class="btn main" id="c-repo" target="_blank" rel="noopener">Open on GitHub</a><a class="btn" id="c-demo" target="_blank" rel="noopener">Try the live app</a><button class="btn" data-close>Let it go</button></div></div>
+</dialog>
+<dialog id="list" aria-labelledby="l-h"><div class="in"><h2 id="l-h">Project list</h2><ul class="all" id="all"></ul><button class="btn" data-close>Back to the reef</button></div></dialog>
+
+<style>
+#about{position:relative;min-height:100%;background:#214a97;color:#fff}
+.shore{position:relative;height:clamp(300px,46vh,420px);overflow:hidden}
+.shore canvas{position:absolute;inset:0;width:100%;height:100%}
+.wrap{width:min(1080px,100%);margin:auto;padding:0 20px}
+.top{position:absolute;inset:0;padding-block:18px}.top h2{color:var(--ink);font-size:clamp(34px,6vw,60px);margin-top:18px}
+.top p{color:var(--ink);font:500 clamp(18px,2.4vw,22px)/1.25 var(--px);max-width:17em;margin-top:8px}
+.intro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:40px;padding-block:44px 52px;font-size:18px}
+.intro p+p{margin-top:1em}
+.nums{margin:0;display:grid;gap:18px;align-content:start}.nums dt{font:700 46px/1 var(--px);color:var(--sun)}.nums dd{margin:0;font-size:16px}
+.band{padding-block:48px}.band h3{font-size:34px;margin-bottom:22px}
+.roles{background:#22297c}.roles ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.roles b{display:block;font:500 23px/1.15 var(--px);color:var(--sun)}.roles i{font-style:normal;font-weight:600}.roles p{margin-top:6px}
+.kit{background:#16144f}.kit dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 32px}.kit dt{font:500 21px/1.4 var(--px);color:#8fe0dc}.kit dd{margin:0;font-size:17px}
+.sand{background:#e9c08a;color:var(--ink)}.sand p{max-width:34em;margin-bottom:20px;font-size:17px}
+@media(max-width:760px){.intro,.roles ul{grid-template-columns:minmax(0,1fr);gap:28px}.nums{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.nums dt{font-size:32px}.nums dd{font-size:14px;line-height:1.35}.kit dl{gap:2px}.kit dd{margin-bottom:12px}.kit dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<article id="about" hidden>
+  <div class="shore"><canvas id="shore" aria-hidden="true"></canvas><div class="wrap top" style="left:0;right:0"><a class="btn" href="#reef">Back to the reef</a><h2 tabindex="-1" id="a-h">About me</h2><p>I turn messy data into things people can use.</p></div></div>
+  <div class="wrap intro">
+    <div><p>I'm Snigdha, a data science student at NMIMS MPSTME in Mumbai. I like turning messy data into something a person can open, click around and trust, which is why my projects end up as Streamlit apps and dashboards instead of notebooks.</p>
+    <p>I enjoy bringing people together around ideas, through a data science newsletter, campus events and community service. With the laptop closed, I bake, crochet, read and take photographs.</p></div>
+    <dl class="nums"><div><dt>3.89</dt><dd>CGPA</dd></div><div><dt>1</dt><dd>Scopus-indexed paper, ACT 2026</dd></div><div><dt>7</dt><dd>people on the team I lead</dd></div></dl>
+  </div>
+  <section class="band roles"><div class="wrap"><h3>Where I pitch in</h3><ul>
+    <li><b>President, Research and Development</b><i>Data Mavericks X NSDC, 2026 to now</i><p>I lead a team of seven and edit the data science newsletter.</p></li>
+    <li><b>Head of Media</b><i>Google Developer Group NMIMS, 2026</i><p>I co-lead content, design and social media for events.</p></li>
+    <li><b>External Management Member</b><i>IETE-SF, 2023</i><p>I secured two in-kind sponsorships, including Domino's and Subway.</p></li></ul></div></section>
+  <section class="band kit"><div class="wrap"><h3>My tackle box</h3><dl>
+    <dt>Code</dt><dd>Python, SQL, C++, JavaScript</dd><dt>Data and ML</dt><dd>Pandas, Scikit-learn, Statsmodels, OpenCV</dd><dt>Statistics</dt><dd>Hypothesis testing, regression, ANOVA, Markov chains</dd><dt>Tools</dt><dd>Streamlit, Power BI, Git, Docker, AWS</dd></dl></div></section>
+  <section class="band sand"><div class="wrap"><h3>Say hello</h3><p>Research, a data project or a campus event: write to me at snigdhamishra2006@gmail.com.</p><div class="row"><a class="btn main" href="mailto:snigdhamishra2006@gmail.com">Send an email</a><a class="btn" href="https://github.com/Snigdha4413" target="_blank" rel="noopener">GitHub</a><a class="btn" href="https://snigdha4413.github.io" target="_blank" rel="noopener">Portfolio</a></div></div></section>
+</article>
+
+<script>
+{
+/* To add or change a project, edit this list. `id` must match a sprite name. */
+const PROJECTS=[
+  {"id": "scheduler", "name": "Timetable Scheduler", "kind": "Agentic AI", "fish": "Grid boxfish", "depth": 0, "repo": "https://github.com/Snigdha4413/Agentic-AI-Timetable-Scheduler", "demo": "", "text": "A sign-in protected app for a college timetable committee. It finds and books free rooms, builds the full timetable from teaching load and preferences, and shows it by class, teacher, department or room.", "fact": "Two people can never book the same room for the same hour.", "tools": ["Python", "Streamlit"]},
+  {"id": "agents", "name": "Timetable Agents", "kind": "Reinforcement learning", "fish": "Clownfish", "depth": 1, "repo": "https://github.com/Snigdha4413/Timetable-agents", "demo": "https://timetable-agents.streamlit.app/", "text": "Department and room agents learn to negotiate a university timetable. I built the department agents, which are only ever shown legal slots, so an invalid timetable cannot be produced.", "fact": "About a third fewer clashes than a greedy scheduler (18.9 against 28.2).", "tools": ["Python", "Q-learning", "Expected SARSA", "Streamlit"]},
+  {"id": "olfactory", "name": "Olfactory Paper", "kind": "Research in progress", "fish": "Longnose butterflyfish", "depth": 2, "repo": "https://github.com/Snigdha4413/Olfactory-paper", "demo": "", "text": "Can a model that knows how single molecules smell also predict mixtures, individual people and changes in concentration? Code, data and draft for a paper on where those predictions stop working.", "fact": "732 mixture pairs from three published studies, tested with a leakage-safe embedding.", "tools": ["Python", "PyTorch"]},
+  {"id": "momdad", "name": "Mom or Dad?", "kind": "Computer vision", "fish": "Royal gramma", "depth": 3, "repo": "https://github.com/Snigdha4413/MOM-DAD", "demo": "https://mom-or-dad.streamlit.app/", "text": "Upload a father, a mother and their child, and the app says which parent the child looks more like, feature by feature. It is built on PCA, with the giveaway lighting of a shared photo removed.", "fact": "Eyes turned out to be the most inherited region.", "tools": ["Python", "PCA", "OpenCV", "Streamlit"]},
+  {"id": "secret", "name": "Secret Sharing", "kind": "Published paper", "fish": "Anglerfish", "depth": 8, "repo": "https://github.com/Snigdha4413/Document-Secret-Sharing-System", "demo": "", "text": "Splits a document into shares so that any k of n can rebuild it. Every share carries its own SHA-256 check, so a tampered one is rejected before reconstruction. Made by a team of four.", "fact": "Published at ACT 2026 and indexed in Scopus.", "tools": ["Python", "SHA-256", "Tkinter"]},
+  {"id": "markov", "name": "Spotify Markov Chain", "kind": "Statistics", "fish": "Mandarinfish", "depth": 5, "repo": "https://github.com/Snigdha4413/Spotify-Markov-Chain-", "demo": "", "text": "Listening history as a chain of four states: Library, Discovery, Ad and Offline. It works out where a listener settles in the long run, how long a session lasts and how many ads they meet.", "fact": "The long-run answer is checked against Monte Carlo simulation.", "tools": ["JavaScript", "Chart.js"]},
+  {"id": "focus", "name": "Focus Forecast", "kind": "Neural network", "fish": "Pufferfish", "depth": 6, "repo": "https://github.com/Snigdha4413/brain-fog-focus-predictor", "demo": "", "text": "Predicts your focus through the day from sleep, water, screen time, caffeine, stress and meetings, then tunes itself on your own logs. The whole network is plain JavaScript in one HTML file.", "fact": "No server and no ML library. Your data stays in your browser.", "tools": ["JavaScript", "Neural network from scratch"]},
+  {"id": "survey", "name": "Survey Data, Decoded", "kind": "Statistics", "fish": "Bar chart angelfish", "depth": 7, "repo": "https://github.com/Snigdha4413/SSDI_Project", "demo": "https://ssdiproject-3usqzjl8573g96rlh6ye6r.streamlit.app/", "text": "Real survey data, cleaned and put through hypothesis tests, ANOVA, MANOVA and regression, then packaged as an app you can click through.", "fact": "Four kinds of test on one survey.", "tools": ["Python", "Pandas", "Statsmodels", "Streamlit"]},
+  {"id": "kpop", "name": "K-pop Trends", "kind": "Data analysis", "fish": "Stage betta", "depth": 4, "repo": "https://github.com/Snigdha4413/Kpop-trend-analysis", "demo": "", "text": "Comeback data and search interest for six groups, BTS, TWICE, Stray Kids, ATEEZ, LE SSERAFIM and i-dle, brought together in an Excel dashboard.", "fact": "Six groups, one dashboard.", "tools": ["Excel"]}
+];
+const ART={
+"scheduler":[{"w":30,"h":22,"pal":["#1b1140","#ff9a4d","#c6784a","#d8ab5d","#fff5cc","#f9e18a","#c98a1e","#f6d55c","#fff1b8","#ffffff","#c6aa56","#a36f25","#cdc09e"],"rows":["..............................","...........aaaaaa.............","..........abcbbcba............","..........abcbbcbaaaaa........","..........abcdeeedffffaa......","..........affdeeedffffffa.....","....aa...afffdeeedfffffffa....","...abbaaagggggggggggghhhhha...","....acccagiiighhhghhhhjahha...","....abbbhgiiighhhghhhhjahhha..",".....abbhgiiighhhghhhhjahhha..",".....accggggggggggggghhhhhha..",".....abbighhhgcccgiiihhhhhha..","....abbbighhhgcchgiiihhhhhha..","....accccghhhghhhgiiihhhhha...","...abbaaagggggggggggghhhhha...","....aa...akkklmmmlkkkkkkka....","..........akklmmmlkkkkkka.....","...........aclmmmlkkkkaa......","...........acbbcbaaaaa........","...........acbbca.............","............aaaa.............."]},{"w":30,"h":22,"pal":["#1b1140","#ff9a4d","#c6784a","#d8ab5d","#fff5cc","#f9e18a","#c98a1e","#f6d55c","#fff1b8","#ffffff","#c6aa56","#a36f25","#cdc09e"],"rows":["..............................","...........aaaaaa.............","..........abcbbcba............","..........abcbbcbaaaaa........","..........abcdeeedffffaa......","..........affdeeedffffffa.....","......a..afffdeeedfffffffa....",".....abaagggggggggggghhhhha...","......accgiiighhhghhhhjahha...","......abhgiiighhhghhhhjahhha..",".......ahgiiighhhghhhhjahhha..",".......agggggggcggggghhhhhha..",".......aighhhgcccgiiihhhhhha..","......abighhhghhhgiiihhhhhha..","......accghhhghhhgiiihhhhha...",".....abbagggggggggggghhhhha...","......aa.akkklmmmlkkkkkkka....","..........akklmmmlkkkkkka.....","...........aclmmmlkkkkaa......","...........acbbcbaaaaa........","...........acbbca.............","............aaaa.............."]}],
+"agents":[{"w":32,"h":20,"pal":["#1b1140","#ff9a4d","#c6784a","#ffffff","#5b5475","#ff9f73","#ff7a3d","#cd633e","#cdcbd5"],"rows":[".............a.......a..........","............abaa....aca.........","............abbcaaaabca.........","............abbcbbcbbca.........","...........acbbcddefecbaa.......","....aa....aafeddddefedddeaa.....","...abbaa.afffeddddefedddeffa....","...accccadgggaddddagadddagdaa...","....abbbddgggaddddagadddagdaga..","....abbdddgggaddddagadddagdagga.","....accdddgggaddddagadddaggggga.","....abbdddgggadcccagadddaggggga.","....abbbddgggadccdagadddagggga..","...accccadgggaddddagadddaggga...","...abbaa.ahhhaiiiiahaiiiahha....","....aa....aahaiiiiahaiiiaaa.....","............abbciiahaaaaa.......","............abbaaaaaa...........",".............aa.................","................................"]},{"w":32,"h":20,"pal":["#1b1140","#ff9a4d","#c6784a","#ffffff","#5b5475","#ff9f73","#ff7a3d","#cd633e","#cdcbd5"],"rows":[".............a.......a..........","............abaa....aca.........","............abbcaaaabca.........","............abbcbbcbbca.........","...........acbbcddefecbaa.......","......a...aafeddddefedddeaa.....",".....aba.afffeddddefedddeffa....",".....accadgggaddddagadddagdaa...","......abddgggaddddagadddagdaga..","......adddgggaddddagadddagdagga.","......adddgggaddcdagadddaggggga.","......adddgggadcccagadddaggggga.","......abddgggaddddagadddagggga..",".....acccdgggaddddagadddaggga...",".....abaaahhhaiiiiahaiiiahha....","......a...aahaiiiiahaiiiaaa.....","............abbciiahaaaaa.......","............abbaaaaaa...........",".............aa.................","................................"]}],
+"olfactory":[{"w":35,"h":24,"pal":["#1b1140","#c6b078","#ffe58a","#ffdf75","#5b5475","#ffd23f","#ffffff","#fff1b8","#e6b93a","#cda83f","#cdcbd5"],"rows":["...................................",".........aaaaaaaaa.................","........abccbccbcca................","........abccbccbdcaaa..............","........abccdddddeeeea.............","........abcddddddeeeeea............","........abdddddddeeeeeea...........","........addddddddeeeeeeea..........","....aaaafffffffffaaagaaaaa.........","...abbbafffffffffaaagaaaaa.........","....acccffffffffffffgafffaaaaaaa...","....acccffffffffffffffffhhhhhhhha..",".....abfffffffffffffffffhhhhhhhha..","....acccfffffbbbffffffffiiiiiiaa...","....acccfffffbbffffffffffaaaaa.....","...abbbafffffffffffffffffa.........","....aaaafffffffffgggggggga.........","........ajjjjjjjjkkkkkkka..........",".........ajjjjjjjkkkkkka...........",".........acjjjjjjkkkkka............",".........accjjjjjkkkka.............","........abccbccbjcaaa..............","........abccbccbca.................",".........aaaaaaaa.................."]},{"w":35,"h":24,"pal":["#1b1140","#c6b078","#ffe58a","#ffdf75","#5b5475","#ffd23f","#ffffff","#fff1b8","#e6b93a","#cda83f","#cdcbd5"],"rows":["...................................",".........aaaaaaaaa.................","........abccbccbcca................","........abccbccbdcaaa..............","........abccdddddeeeea.............","........abcddddddeeeeea............","........abdddddddeeeeeea...........","........addddddddeeeeeeea..........","......aafffffffffaaagaaaaa.........",".....abbfffffffffaaagaaaaa.........","......acffffffffffffgafffaaaaaaa...","......acffffffffffffffffhhhhhhhha..","......afffffffbfffffffffhhhhhhhha..","......acfffffbbbffffffffiiiiiiaa...","......acfffffffffffffffffaaaaa.....",".....abbfffffffffffffffffa.........","......aafffffffffgggggggga.........","........ajjjjjjjjkkkkkkka..........",".........ajjjjjjjkkkkkka...........",".........acjjjjjjkkkkka............",".........accjjjjjkkkka.............","........abccbccbjcaaa..............","........abccbccbca.................",".........aaaaaaaa.................."]}],
+"momdad":[{"w":32,"h":20,"pal":["#1b1140","#e8548a","#b54378","#8cdded","#ee84ab","#5fd0e6","#ffffff","#50a6c1","#bb457a"],"rows":["...........aaaaaaaaaaa..........","..........abcbbcbbcbbca.........","..........abcbbcbbcbbca.........","..........abcbbcbbcbbcba........","....a.....abcbddddeeeeeaaa......","...abaa...addddddeeeeeeeeea.....","...abbba.addddddddeeeeeeeeea....","....acccaffffffffbbbbbbbbgaba...","....abbbffffffffffbbbbbbbgabba..","....abbffffffffffbbbbbbbbgabbba.","....accfffffffffffbbbbbbbbbbbba.","....abbffffffffcccbbbbbbbbbbbba.","....abbbfffffffccfbbbbbbbbbbba..","...acccccffffffffbbbbbbbbbbba...","...abbbaaahhhhhhhhiiiiiiiiia....","...abaa...ahhhhhhiiiiiiiiia.....","....a......acbhhhhiiiiiaaa......","...........acbbcbbcbbaa.........","............aaaaaaaaa...........","................................"]},{"w":32,"h":20,"pal":["#1b1140","#e8548a","#b54378","#8cdded","#ee84ab","#5fd0e6","#ffffff","#50a6c1","#bb457a"],"rows":["...........aaaaaaaaaaa..........","..........abcbbcbbcbbca.........","..........abcbbcbbcbbca.........","..........abcbbcbbcbbcba........","......a...abcbddddeeeeeaaa......",".....aba..addddddeeeeeeeeea.....",".....abbaaddddddddeeeeeeeeea....","......accffffffffbbbbbbbbgaba...","......abffffffffffbbbbbbbgabba..","......affffffffffbbbbbbbbgabbba.","......afffffffffcfbbbbbbbbbbbba.","......affffffffcccbbbbbbbbbbbba.","......abffffffffffbbbbbbbbbbba..",".....acccffffffffbbbbbbbbbbba...",".....abbaahhhhhhhhiiiiiiiiia....",".....aba..ahhhhhhiiiiiiiiia.....","......a....acbhhhhiiiiiaaa......","...........acbbcbbcbbaa.........","............aaaaaaaaa...........","................................"]}],
+"secret":[{"w":34,"h":27,"pal":["#1b1140","#9a8fd8","#fff3a0","#ffffff","#a08be8","#7f6cbe","#9f8ed8","#8c7bc3","#7a62c9","#5f48ac","#2a0f3a","#6550ab","#503c94"],"rows":["..................................","......................aaa.........",".....................abbbaaaa.....","....................abaaabccca....","...........a.......aba...acdca....","..........aeaa....aba....accca....","..........aefeaaaaabaaa...aaa.....","..........aefegggggggggaa.........","..........aeggghggggggggga........","....aa....agggggghgggggggga.......","...aeea..aggggggggghgggdagga......","....aeeaaijiiiiiiiiiijidaiiia.....","....afffiiiijiiiiiiiiiidaiiiia....","....aeeeiiiiiijiiiiiiiiiijiiia....",".....aeeiiiiiiiijiiiiiiiiiijia....",".....affiiiiiiiiiijiiiiiiiiiia....",".....aeeijiiiiifffiijiiiiiiiia....","....aeeeiiijiiiffiiiidkdkdkdka....","....afffiiiiijiiiiiiikkkkkkkka....","....aeeaaiiiiiijiiiiikdkdkdkka....","...aeea..alllllllmlllllllllaa.....","....aa....allllllllmlllllla.......","...........alllllllllmllla........","...........afelllllllllaa.........","...........afeeaaaaaaaa...........","...........afaa...................","............a....................."]},{"w":34,"h":27,"pal":["#1b1140","#9a8fd8","#fff3a0","#a08be8","#ffffff","#7f6cbe","#9f8ed8","#8c7bc3","#7a62c9","#5f48ac","#2a0f3a","#6550ab","#503c94"],"rows":["..................................","......................aaa.........",".....................abbba........","....................abaaabaaa.....","...........a.......aba...accca....","..........adaa....aba....aceca....","..........adfdaaaaabaaa..accca....","..........adfdgggggggggaa.aaa.....","..........adggghggggggggga........","......a...agggggghgggggggga.......",".....ada.aggggggggghgggeagga......","......adaijiiiiiiiiiijieaiiia.....","......afiiiijiiiiiiiiiieaiiiia....","......adiiiiiijiiiiiiiiiijiiia....",".......aiiiiiiiijiiiiiiiiiijia....",".......aiiiiiiiifijiiiiiiiiiia....",".......aijiiiiifffiijiiiiiiiia....","......adiiijiiiiiiiiiekekekeka....","......afiiiiijiiiiiiikkkkkkkka....","......adaiiiiiijiiiiikekekekka....",".....ada.alllllllmlllllllllaa.....","......a...allllllllmlllllla.......","...........alllllllllmllla........","...........afdlllllllllaa.........","...........afddaaaaaaaa...........","...........afaa...................","............a....................."]}],
+"markov":[{"w":32,"h":21,"pal":["#1b1140","#ff9a4d","#c6784a","#5ec5b7","#508ca1","#1fae9b","#0c5f7d","#ffffff","#1e8b87","#0f4e70"],"rows":["..............a.....a...........",".............aba...aba..........",".............abca.abba..........",".............abcbacbba..........","............abbcbbcbbca.........","....aa......abddeedddddaa.......","...abba...aadddeddddddeddaa.....","....abbaaadeddddddeddddddeda....","....accccfffffgffffffgfffhafa...","....abbbfggfggffggfggffgghagfa..",".....abbgffffffgffffffgffhaffa..",".....accfffgffffffgffffffgfffa..",".....abbffffffgcccfffgffffffga..","....abbbfggfggfccgfggffggfggfa..","....accccffffffgffffffgfffffa...","....abbaaaijiiiiiijiiiiiijia....","...abba...aaiijiiiiiijiiiaa.....","....aa.....acbiiiiijjiiaa.......","...........acbbcbbcbaaa.........","...........acbbcbbca............","............aaaaaaa............."]},{"w":32,"h":21,"pal":["#1b1140","#ff9a4d","#c6784a","#5ec5b7","#508ca1","#1fae9b","#0c5f7d","#ffffff","#1e8b87","#0f4e70"],"rows":["..............a.....a...........",".............aba...aba..........",".............abca.abba..........",".............abcbacbba..........","............abbcbbcbbca.........","......a.....abddeedddddaa.......",".....aba..aadddeddddddeddaa.....","......abaadeddddddeddddddeda....","......accfffffgffffffgfffhafa...","......abfggfggffggfggffgghagfa..",".......agffffffgffffffgffhaffa..",".......afffgffffcfgffffffgfffa..",".......affffffgcccfffgffffffga..","......abfggfggffggfggffggfggfa..","......accffffffgffffffgfffffa...","......abaaijiiiiiijiiiiiijia....",".....aba..aaiijiiiiiijiiiaa.....","......a....acbiiiiijjiiaa.......","...........acbbcbbcbaaa.........","...........acbbcbbca............","............aaaaaaa............."]}],
+"focus":[{"w":32,"h":27,"pal":["#1b1140","#fff1b8","#ffc894","#d88f67","#ffb36b","#c9642c","#ffffff","#ff7a3d","#c6603e","#fff6e0"],"rows":["................a...............","...............aba...a..........","...........a...aba..aba.........","..........abaaaacaaaba..........","..........abcdcccccccaa.........",".......a.accccccccccccdaaa......","......abacccccccccdcccccbba.....",".......accccccdcccccccccca......",".......aeefeeeeeeeeeeeefea......","......aeeeeeeeeeeeefegaeeeaa....","....aaaeeeeeeeefeeeeegaeeebba...","...ahbbeeeefeeeeeeeeegaefeaa....","....ahhfeeeeeeeeeeeefeeeeea.....",".....aeeeeeeeeeefeeeeeeeeeea....","....ahheeeeefiiieeeeeeeeefaa....","...ahhheeeeeeiieeeeeeeeeeebba...","....abbeeeeeeeeeeeeeeeeeeeaa....",".....aaeeeeeeeeeeeeeeeeeeea.....",".......aeeeeeeeeeeeeeeeeea......",".......ajjjjjjjjjjjjjjjjja......","......abbjjjjjjjjjjjjjjjaba.....",".......aaajjjjjjjjjjjjja.a......","..........aajjjjjjjjjba.........","...........abaaajaaaaba.........","..........aba..aba...a..........","...........a...aba..............","................a..............."]},{"w":32,"h":27,"pal":["#1b1140","#fff1b8","#ffc894","#d88f67","#ffb36b","#c9642c","#ffffff","#ff7a3d","#c6603e","#fff6e0"],"rows":["................a...............","..........a....aba...a..........",".........aba...aba..aba.........","..........abaaaacaaaaba.........","..........aacdcccccccaa..a......","......aa.accccccccccccdaaba.....",".....abbacccccccccdcccccaba.....","......aaccccccdcccccccccca......",".......aeefeeeeeeeeeeeefea......","......aeeeeeeeeeeeefegaeeeaaa...","....aaaeeeeeeeefeeeeegaeeeabba..","...abbheeeefeeeeeeeeegaefeaaa...","....aaafeeeeeeeeeeeefeeeeea.....",".....aeeeeeeeeiefeeeeeeeeeea....","......aeeeeefiiieeeeeeeeefaaa...","....aaheeeeeeeeeeeeeeeeeeeabba..","...abbaeeeeeeeeeeeeeeeeeeeaaa...","....aaaeeeeeeeeeeeeeeeeeeea.....",".......aeeeeeeeeeeeeeeeeea......",".......ajjjjjjjjjjjjjjjjjaa.....","......abajjjjjjjjjjjjjjjabba....","......abaajjjjjjjjjjjjja.aa.....",".......a..aajjjjjjjjjaa.........","..........abaaaajaaaaba.........","..........aba..aba...aba........","...........a...aba....a.........","................a..............."]}],
+"survey":[{"w":28,"h":30,"pal":["#1b1140","#9be0d0","#7bacac","#eff9ff","#7285d8","#e9f6ff","#3b56c9","#ffffff","#bcc4d5","#3447ab"],"rows":[".......aaaa.................","......abbcba................","......abbcbba...............",".......abcbbca..............",".......abcbbcbaa............","........acbbcbbca...........","........acbbcbbcbaa.........",".........abbdddddddaa.......",".........addddddddddda......","........addddddedddddda.....","...aa..adddddddeddddddda....","..abbaaafffgfffgfffffffa....","...acccffffgfffgfffhaffga...","...abbbgfffgfffgfffhaffga...","....abbgfffgfffgfffhaffga...","....accgfffgfffgfffgfffga...","...abbbgfffgcccgfffgfffga...","...abbbgfffgccfgfffgfffga...","...acccgfffgfffgfffgfffga...","..abbaaafffgfffgfffgfffa....","...aa..aiiijiiijiiijiiia....","........aiijiiijiiijiia.....",".........aijiiijiiijia......","........acbbiiijiiiaa.......","........acbbcbbcbaa.........",".......abcbbcbbca...........",".......abcbbcbaa............","......abbcbbca..............","......abbcbba...............",".......aaaaa................"]},{"w":28,"h":30,"pal":["#1b1140","#9be0d0","#7bacac","#eff9ff","#7285d8","#e9f6ff","#3b56c9","#ffffff","#bcc4d5","#3447ab"],"rows":[".......aaaa.................","......abbcba................","......abbcbba...............",".......abcbbca..............",".......abcbbcbaa............","........acbbcbbca...........","........acbbcbbcbaa.........",".........abbdddddddaa.......",".........addddddddddda......","........addddddedddddda.....",".....a.adddddddeddddddda....","....abaafffgfffgfffffffa....",".....acffffgfffgfffhaffga...",".....abgfffgfffgfffhaffga...","......agfffgfffgfffhaffga...","......agfffgfcfgfffgfffga...",".....abgfffgcccgfffgfffga...",".....abgfffgfffgfffgfffga...",".....acgfffgfffgfffgfffga...","....abbafffgfffgfffgfffa....",".....aaaiiijiiijiiijiiia....","........aiijiiijiiijiia.....",".........aijiiijiiijia......","........acbbiiijiiiaa.......","........acbbcbbcbaa.........",".......abcbbcbbca...........",".......abcbbcbaa............","......abbcbbca..............","......abbcbba...............",".......aaaaa................"]}],
+"kpop":[{"w":36,"h":28,"pal":["#1b1140","#f279b4","#bc5f97","#ff9fc4","#c62f8f","#ffd3e6","#ee7bae","#ffffff","#ffc2dc","#e8488f","#bb3c7e","#cd9bba"],"rows":["....................................",".............aaaaaaaaa..............",".a..........abbcbbcbbca.............","ada.........abbcbbcbbca.............","aeea........abbcbbcbbcba............","aeedaa......abbcbbcbbcba............","aedeeea......abcbbcbbcbba...........","adeeedea.....abcbbcbbcbba...........","aeeedeeeaaa..abcbbcbfggggaaaa.......","aeedeeedeebaaabcggfgggggfgggga......","aedeeedeeedccaagfgggggfgggghaga.....",".aeeedeeedeebbijjjjjijjjjjihajja....",".aeedeeedeeedjjjjjijjjjjijjhajija...",".aedeeedeeedejjjijjjjjijjjjjijjja...",".adeeedeeedeejijjjjcccjjjjijjjjja...",".aeeedeeedeeebjjjjiccjjjijjjjjia....","aeeedeeedeeeccbklkkkkklkkkkklka.....","aeedeeedeeeaaabckkkklkkkkklkka......","aedeeedeeea..abcbbcbkkkklaaaa.......","adeeedeeea..abbcbbcbbcbba...........","aeeedeeaa...abbcbbcbbcbba...........",".aedeea.....abbcbbcbbcba............",".adeea.....acbbcbbcbbca.............",".aeea......acbbcbbcbbca.............","..aa.......acbbcbbcbba..............","..........abcbbcbbcba...............","..........abcbbcbbca................","...........aaaaaaaa................."]},{"w":36,"h":28,"pal":["#1b1140","#f279b4","#bc5f97","#c62f8f","#ff9fc4","#ffd3e6","#ee7bae","#ffffff","#ffc2dc","#e8488f","#bb3c7e","#cd9bba"],"rows":["....................................",".............aaaaaaaaa..............","............abbcbbcbbca.............",".a..........abbcbbcbbca.............","ada.........abbcbbcbbcba............","addaa.......abbcbbcbbcba............","adedda.......abcbbcbbcbba...........","aedddeaa.....abcbbcbbcbba...........","adddeddda..a.abcbbcbfggggaaaa.......","addedddedaabaabcggfgggggfgggga......","adedddedddeaccagfgggggfgggghaga.....",".adddedddeddbbijjjjjijjjjjihajja....",".addedddedddejjjjjijjjjjijjhajija...",".adedddedddedjjjijjjcjijjjjjijjja...",".aedddedddeddjijjjjcccjjjjijjjjja...",".adddedddedddbjjjjijjjjjijjjjjia....","adddedddedddccbklkkkkklkkkkklka.....","addedddedddbbabckkkklkkkkklkka......","adedddeddaaaaabcbbcbkkkklaaaa.......","aedddedda...abbcbbcbbcbba...........","adddedda....abbcbbcbbcbba...........",".adedaa.....abbcbbcbbcba............",".aeda......acbbcbbcbbca.............","..aa.......acbbcbbcbbca.............","...........acbbcbbcbba..............","..........abcbbcbbcba...............","..........abcbbcbbca................","...........aaaaaaaa................."]}],
+"fry0":[{"w":13,"h":9,"pal":["#1b1140","#4fb8c0","#9be0d0"],"rows":[".a...........","aba...aaa....","abbaaacccaa..","abbbcccccaca.","abbbccccccca.","abbaccccccca.","aba.aacccaa..",".a....aaa....","............."]},{"w":13,"h":9,"pal":["#1b1140","#4fb8c0","#9be0d0"],"rows":["..a..........",".aba..aaa....",".abaaacccaa..",".abbcccccaca.",".abbccccccca.",".abbccccccca.",".abaaacccaa..","..a...aaa....","............."]}],
+"fry1":[{"w":13,"h":9,"pal":["#1b1140","#ee6f9f","#ffd6e5"],"rows":[".a...........","aba...aaa....","abbaaacccaa..","abbbcccccaca.","abbbccccccca.","abbaccccccca.","aba.aacccaa..",".a....aaa....","............."]},{"w":13,"h":9,"pal":["#1b1140","#ee6f9f","#ffd6e5"],"rows":["..a..........",".aba..aaa....",".abaaacccaa..",".abbcccccaca.",".abbccccccca.",".abbccccccca.",".abaaacccaa..","..a...aaa....","............."]}],
+"fry2":[{"w":13,"h":9,"pal":["#1b1140","#f6d55c","#fff1b8"],"rows":[".a...........","aba...aaa....","abbaaacccaa..","abbbcccccaca.","abbbccccccca.","abbaccccccca.","aba.aacccaa..",".a....aaa....","............."]},{"w":13,"h":9,"pal":["#1b1140","#f6d55c","#fff1b8"],"rows":["..a..........",".aba..aaa....",".abaaacccaa..",".abbcccccaca.",".abbccccccca.",".abbccccccca.",".abaaacccaa..","..a...aaa....","............."]}],
+"jelly":[{"w":18,"h":24,"pal":["#5a2f86","#ffd6f2","#e79be0","#1b1140","#c46fc6"],"rows":["..................","......aaaaaa......","....aabbbcccaa....","...abbbbbccccca...","..abbbbbbcccccca..",".acccccccccccccca.",".acccccccccccccca.",".accccdccccdcccca.",".acccccccccccccca.",".aeeeeeeeeeeeeeea.","..aababaaaababaa..","...ababa..ababa...","..aba.abaaba.aba..","..aba.abaaba.aba..","...ababa..ababa...","...ababa..ababa...","..aba.abaaba.aba..","..aba.abaaba.aba..","...aba.a..aba.a...","...aba....aba.....","....a......a......","..................","..................",".................."]},{"w":18,"h":24,"pal":["#5a2f86","#ffd6f2","#e79be0","#1b1140","#c46fc6"],"rows":["..................","......aaaaaa......","....aabbbcccaa....","...abbbbbccccca...","..abbbbbbcccccca..",".acccccccccccccca.",".acccccccccccccca.",".accccdccccdcccca.",".acccccccccccccca.",".aeeeeeeeeeeeeeea.","..abaaabaabaaaba..","..aba.abaaba.aba..","...ababa..ababa...","...ababa..ababa...","..aba.abaaba.aba..","..aba.abaaba.aba..","...ababa..ababa...","...ababa..ababa...","..aba.a..aba.a....","..aba....aba......","...a......a.......","..................","..................",".................."]}],
+"boat":[{"w":56,"h":44,"pal":["#1b1140","#2a1a3a","#8a4b2a","#d99a6c","#ee8f8f","#a83468","#f6d55c","#fff1b8","#e0b93a","#2b3aa8","#fffaf0","#ffb36b","#e8548a"],"rows":["........................................................","................aaa.....................................","...............abbba....................................","..............abbbbba...................................","..............abbbbba...................................","..............abbbbbaaaa............................c...","..............abbbbbbbbbaa.........................ca...","...............abbbbbbbbbba......................cca....","...............abbbbbbbbbba.....................caa.....","...............abbbbbbbbbba....................ca.......","..............abbbbbbdddddba..................ca........","..............abbbbbbdddadda.................caa........","..............abbbbbbdddadda................ca..........","..............abbbbdddddddda...............ca...........","..............abbbbbddeddfa..............cca............","..............abbbbbbddddaa.............caa.............","..............abbbbbbbbbggga...........ca...............","..............abbbbgggggggga.........cca................","..............abbbbhhhhihhhaaaaaaaa..aa.................","...............aaagggggiiiiiiiiiiddaca..................",".................agggggiiiiiiiiiidcca...................",".................ahhhhhiiiiiiiiiicaa....................",".................aggggggggggaaaacaa.....................",".................aggggggggggaa..a.......................",".................ahhhhhhhhhhjja.........................","................acccjjjjjjjjjja.........................","................acccjjjjjjjjjjja........................","................accccccccaaajjja........................","................acccccccca.ajjjaa.......................","..aaaaaaaaaaaaaaaccccccccaaakkkkkaaaaaaaaaaaaaaa........",".alllllllllllllllllllllllllllllllllllllllllllllla.......",".alllllllllllllllllllllllllllllllllllllllllllllla.......","..aammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmma........","....ammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmma.........",".....akkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkka..........","......akkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkka..........","......afffffffffffffffffffffffffffffffffffffa...........",".......afffffffffffffffffffffffffffffffffffa............","........affffffffffffffffffffffffffffffffffa............",".........affffffffffffffffffffffffffffffffa.............","..........aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..............","........................................................","........................................................","........................................................"]}],
+"hook":[{"w":7,"h":9,"pal":["#1b1140","#fffaf0"],"rows":["...aba.","...aba.","...aba.",".a.aba.","abaaba.","abaaba.",".abba..","..aa...","......."]}],
+"chest":[{"w":30,"h":24,"pal":["#1b1140","#b8683a","#f6d55c","#a4592c","#7d3f1e"],"rows":["..............................","..............................","..............................","..............................","..............................",".....aaaaaaaaaaaaaaaaaaaaa....","....abbbbbbbbbbbbbbbbbbbbba...","....abccbbbbbbbbbbbbbbccbba...","....abccbbbbbbbbbbbbbbccbba...","...abbccbbbbbbbbbbbbbbccbbba..","...abbccbbbbbbbbbbbbbbccbbba..","...abbccbbbbbbbbbbbbbbccbbba..","..adddccdddddccccdddddccddda..","..adddccdddddccccdddddccddda..","..adddccdddddcaacdddddccddda..","..aeeecceeeeecccceeeeecceeea..","..adddccddddddddddddddccddda..","..adddccddddddddddddddccddda..","..adddccddddddddddddddccddda..","..adddccddddddddddddddccddda..","..adddccddddddddddddddccddda..","...aaaaaaaaaaaaaaaaaaaaaaaa...","..............................",".............................."]},{"w":30,"h":24,"pal":["#1b1140","#b8683a","#fff3a0","#f6b93a","#a4592c","#f6d55c","#7d3f1e"],"rows":["..............................","......aaaaaaaaaaaaaaaaaaa.....",".....abbbbbbbbbbbbbbbbbbba....",".....abbbbbbbbbbbbbbbbbbba....","....abbbbbbbbbbbbbbbbbbbbba...","....abbbbbbbbbbbbbbbbbbbbba...","...abbbbbbbbbbbbbbbbbbbbbbba..","...abbbbbbbbbbbbbbbbbbbbbbba..","....acdccdccdccdccdccdccdaa...","....accdccdccdccdccdccdcca....","....adccdccdccdccdccdccdca....","...aaccccccccccccccccccccaa...","..aeeeffeeeeeffffeeeeeffeeea..","..aeeeffeeeeeffffeeeeeffeeea..","..aeeeffeeeeefaafeeeeeffeeea..","..agggffgggggffffgggggffggga..","..aeeeffeeeeeeeeeeeeeeffeeea..","..aeeeffeeeeeeeeeeeeeeffeeea..","..aeeeffeeeeeeeeeeeeeeffeeea..","..aeeeffeeeeeeeeeeeeeeffeeea..","..aeeeffeeeeeeeeeeeeeeffeeea..","...aaaaaaaaaaaaaaaaaaaaaaaa...","..............................",".............................."]}],
+"bottle":[{"w":32,"h":18,"pal":["#1b1140","#c8f7ee","#7fd6cb","#fffaf0","#a8ebe0","#a4592c","#e8548a"],"rows":["................................","................................","................................",".........aaaaaaa................","......aaabbbbbbbaaa.............",".....abbbbbbbbbbbbba............","....abbbbbbbbbbbbbbbaaaaaaaaa...","...accccdddddddddceeeeeeeefffa..","...accccdgdgdgdgdceeeeeeeefffa..","..acccccdddddddddceeeeeeeefffa..","...accccdggdgdgddceeeeeeeefffa..","...accccdddddddddceeeeeeeefffa..","....acccccccccccccccaaaaaaaaa...",".....accccccccccccca............","......aaacccccccaaa.............",".........aaaaaaa................","................................","................................"]}],
+"shell":[{"w":28,"h":24,"pal":["#1b1140","#ffd6e5","#ee6f9f","#fffaf0","#e8548a"],"rows":["............................","..............a.............",".........aaaaabaaaaa........",".......aacccbbbccccbaa......","......abbcccbbbccccbbba.....","....aabbbcccbbbcccbbbbcaa...","...accbbbcccbbbcccbbbcccca..","...acccbbbccbbbcccbbbcccba..","...acccbbbccbbbcccbbccccba..","..abccccbbcccbbccbbbcccbbba.","..abbcccbbcccbbccbbcccbbbba.","..abbbccbbbccbbccbbcccbbbca.","..abbbcccbbccbbccbbccbbbcca.","...abbbccbbccbbcbbccbbbcca..","....abbbccbbcbbcbbccbbcca...",".....abbbcbbcdddbccbbcca....","......abbccbdddddcbbcca.....",".......abbcbdddddcbcca......","........abbcdddddbbca.......",".........aacbdddcbca........","........aeeeeeeeeeea........","........aeeeeeeeeeea........",".........aaaaaaaaaa.........","............................"]}],
+"weed":[{"w":14,"h":30,"pal":["#1b1140","#2fae8a"],"rows":["..............","..............","....a...aa....","...abaaabba...","....abbbbba.a.",".....aaabbaaba",".......abbbba.",".a....abbaaa..","abaaa.abba....",".abbbabbaa....","..aaabbaaba...","....abbbba....","a..abbaaa.....","baaabba.......","abbbbba...a...",".aaabbaaaaba..","....abbbbba...","...aabbaaa....","..abaabba.....","...abbbbba...a","....aaabbaaaab",".......abbbbba","...a...abbaaa.","..abaaaabba...","...abbbabbaa..","....aaabbaaba.","......abbbba..",".....abbaaa...","....abba......","....abba......"]},{"w":14,"h":30,"pal":["#1b1140","#2fae8a"],"rows":["..............","..............","..a....aa.....",".abaaaabba....","..abbbabbaa...","...aaabbaaba..","....abbbbba...","a...abbaaa....","baaabba.......","abbbbba...a...",".aaabbaaaaba..","...abbabbba...","...aabbaaa....","..ababba......","...abbbba....a","....aaabbaaaab","......abbabbba","....a..abbaaa.","...abaaabba...","....abbbbba.a.",".....aaabbaaba","......abbbbba.",".a....abbaaa..","abaaaabba.....",".abbbbba.a....","..aaabbaaba...","...abbbbba....","...abbaaa.....","...abba.......","...abba......."]}],
+"weed2":[{"w":14,"h":22,"pal":["#1b1140","#c25bb0"],"rows":["..............","..............","....a...aa....","...abaaabba...","....abbbbba.a.",".....aaabbaaba",".......abbbba.",".a....abbaaa..","abaaa.abba....",".abbbabbaa....","..aaabbaaba...","....abbbba....","a..abbaaa.....","baaabba.......","abbbbba...a...",".aaabbaaaaba..","....abbbbba...","...aabbaaa....","..abaabba.....","...abbbbba....","....aaabba....",".......abba..."]},{"w":14,"h":22,"pal":["#1b1140","#c25bb0"],"rows":["..............","..............","..a....aa.....",".abaaaabba....","..abbbabbaa...","...aaabbaaba..","....abbbbba...","a...abbaaa....","baaabba.......","abbbbba...a...",".aaabbaaaaba..","...abbabbba...","...aabbaaa....","..ababba......","...abbbba....a","....aaabbaaaab","......abbabbba","....a..abbaaa.","...abaaabba...","....abbbbba...",".....aaabba...","......abba...."]}],
+"coral":[{"w":24,"h":20,"pal":["#1b1140","#ff7a6b"],"rows":["........................","........aaa.......aaa...","....aaaabbba..aaaabbba..","...abbbabbbbaabbbabbba..","...abbbaabbbabbbbabbba..","...abbbaabbbabbbaabbba..","...abbbaabbbbbbbaabbba..","...abbba.abbbbbbaabbba..","...abbba..abbbbabbbbba..","...abbbba.abbbabbbbba...","....abbbbaabbbbbbbaa....",".....abbbbbbbbbbba......","......abbbbbbbbba.......",".......aabbbbbaa........",".........abbbba.........","..........abbba.........","..........abbba.........","..........abbba.........","..........abbba.........","..........abbba........."]}],
+"coral2":[{"w":24,"h":20,"pal":["#1b1140","#ff9a4d"],"rows":["........................","........aaa.......aaa...","....aaaabbba..aaaabbba..","...abbbabbbbaabbbabbba..","...abbbaabbbabbbbabbba..","...abbbaabbbabbbaabbba..","...abbbaabbbbbbbaabbba..","...abbba.abbbbbbaabbba..","...abbba..abbbbabbbbba..","...abbbba.abbbabbbbba...","....abbbbaabbbbbbbaa....",".....abbbbbbbbbbba......","......abbbbbbbbba.......",".......aabbbbbaa........",".........abbbba.........","..........abbba.........","..........abbba.........","..........abbba.........","..........abbba.........","..........abbba........."]}],
+"cloud":[{"w":40,"h":14,"pal":["#fff3e2","#ffc9c4"],"rows":["........................................","....................a...................","................aaaaaaaaa...............","...............aaaaaaaaaaa..............","..............aaaaaaaaaaaaa.............","............aaaaaaaaaaaaaaaa.a..........",".......aaaaaaaaaaaaaaaaaaaaaaaaaaaa.....","......aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa....",".....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...","....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..",".....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...","......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....",".......bbbbbbbbbbbbbbbbbbbbbbbbbbbb.....","............b.......b........b.........."]}]
+};
+const ROD=[52, 6];
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CH='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const SP={};
+for(const k in ART)SP[k]=ART[k].map(s=>{const c=canvas(s.w,s.h),g=c.getContext('2d');s.rows.forEach((r,y)=>[...r].forEach((q,x)=>{if(q!=='.'){g.fillStyle=s.pal[CH.indexOf(q)];g.fillRect(x,y,1,1)}}));return c});
+
+/* ---- saved catches (this browser only) ---- */
+let caught=new Set,pts=0;
+try{const s=JSON.parse(localStorage.getItem('reef')||'{}');caught=new Set((s.c||[]).filter(i=>PROJECTS.some(p=>p.id===i)));pts=+s.p||0}catch(e){}
+const tally=()=>{$('n').textContent=caught.size;$('pts').textContent=pts;try{localStorage.setItem('reef',JSON.stringify({c:[...caught],p:pts}))}catch(e){}};
+const say=t=>$('say').textContent=t;
+
+/* ---- scenery, painted once per size at one pixel per art pixel ---- */
+const BAY=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const SKY=['#6b5bb8','#9a68bd','#d0719f','#f28a86','#ffae72','#ffd68a'],SEA=['#17778f','#1a6893','#1d5896','#214a97','#253d95','#25328a','#22297c','#1e216d','#1a1a5e','#16144f'];
+const pick=(a,t,x,y)=>{const v=Math.min(Math.max(t,0),.9999)*(a.length-1),i=v|0;return a[i+((v-i)>(BAY[y&3][x&3]+.5)/16?1:0)]};
+const dune=x=>Math.round(2*Math.sin(x*.09)+1.4*Math.sin(x*.21));
+function paint(W,H,S,sand,sunx){
+  const c=canvas(W,H),g=c.getContext('2d'),r=15;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let k;
+    if(y<S){k=pick(SKY,y/S,x,y);if((x-sunx)**2+(y-S+4)**2<r*r)k='#fff1b8'}
+    else{k=pick(SEA,(y-S)/Math.max(H-S,1),x,y);const d=y-S;if(d>1&&d<15&&d%2===0&&Math.abs(x-sunx)<15-d&&(x*7+y*13)%5)k='#ffc98a';
+      if(sand){const t=H-sand+dune(x);if(y>=t)k=y<t+2?'#ffe0a8':(x*7+y*11)%23===0?'#c99a68':'#e9c08a'}}
+    g.fillStyle=k;g.fillRect(x,y,1,1);
+  }
+  return c;
+}
+
+/* ---- the reef ---- */
+const sea=$('sea'),cx=sea.getContext('2d');
+let U=4,W=0,H=0,S=0,SAND=22,bg,fish=[],small=[],jelly=[],bubbles=[],flora=[],boat=60,hook=null,pop=[],keys={},clock=0,running=false,last=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function size(){
+  const w=sea.clientWidth,h=sea.clientHeight;if(!w||!h)return;
+  const old=W;U=w<640?3:h>1000?5:4;const dpr=Math.min(devicePixelRatio||1,2);
+  sea.width=w*dpr;sea.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  W=Math.ceil(w/U);H=Math.ceil(h/U);S=Math.round(w<640?66:Math.max(56,H*.29));SAND=w<640?42:24;
+  bg=paint(W,H,S,SAND,Math.round(W*(w<640?.3:.46)));
+  const top=S+15,room=H-SAND-top-22,step=room/8;
+  const sorted=[...PROJECTS].sort((a,b)=>a.depth-b.depth);
+  // columns are spread so neighbours in depth start far apart
+  sorted.forEach((p,i)=>{const a=SP[p.id][0],o=fish.find(f=>f.p===p),f=o||{p,dir:i%2?-1:1,v:rnd(5,9),ph:rnd(0,6)};
+    f.w=a.width;f.h=a.height;f.y=top+i*step;if(!o)f.x=W*(((i*4)%9)+.5)/9;else f.x=o.x*W/(old||W);if(!o)fish.push(f)});
+  if(!small.length)for(let i=0;i<9;i++)small.push({k:'fry'+i%3,x:rnd(0,W),y:0,q:Math.random(),dir:Math.random()<.5?-1:1,v:rnd(9,18),w:13,h:9});
+  small.forEach(s=>s.y=top+s.q*room);
+  if(!jelly.length)jelly=[{x:W*.3,q:.35,w:18,h:24,dir:1,v:2},{x:W*.75,q:.7,w:18,h:24,dir:-1,v:2}];
+  jelly.forEach(j=>j.y=top+j.q*room);
+  flora=[];for(let x=4,i=0;x<W-10;i++){const k=['weed','coral','weed2','coral2','weed'][i%5];flora.push({k,x});x+=[23,38,29,46,33][i%5]}
+  chest.x=Math.round(W*(w<640?.55:.4));chest.y=H-SAND+dune(chest.x+14)-19;
+  boat=Math.min(Math.max(boat*(old?W/old:1),0),W-56);if(!old)boat=Math.round(W*.6);
+  if(calm||!running)draw();
+}
+const chest={x:0,y:0,w:30,h:24};
+const tip=()=>({x:boat+ROD[0],y:S-34+ROD[1]});
+const img=(s,x,y,flip)=>{x=Math.round(x)*U;y=Math.round(y)*U;const w=s.width*U,h=s.height*U;if(flip){cx.save();cx.translate(x+w,y);cx.scale(-1,1);cx.drawImage(s,0,0,w,h);cx.restore()}else cx.drawImage(s,x,y,w,h)};
+const label=(t,x,y,px,c)=>{cx.font=`500 ${px}px "Pixelify Sans","Courier New",monospace`;cx.textAlign='center';const m=cx.measureText(t).width/2;x=Math.min(Math.max(x,m+4),W*U-m-4);cx.lineWidth=5;cx.lineJoin='round';cx.strokeStyle='#1b1140';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)};
+let hover=null;
+function draw(){
+  if(!bg)return;cx.imageSmoothingEnabled=false;cx.drawImage(bg,0,0,W*U,H*U);
+  const fr=Math.floor(clock*3)&1;
+  [[.08,8],[.4,3],[.8,14]].forEach(([p,y],i)=>img(SP.cloud[0],((p*W+clock*(1+i*.4)+40)%(W+44))-42,y));
+  cx.fillStyle='#8fe0dc';for(let x=0;x<W;x+=23)cx.fillRect((x+Math.round(Math.sin(clock+x)*2))*U,(S+3+(x*7)%10)*U,(5+x%4)*U,U);
+  bubbles.forEach(b=>{cx.fillStyle='#c8f7ee88';cx.fillRect(Math.round(b.x)*U,Math.round(b.y)*U,b.s*U,b.s*U)});
+  flora.forEach((f,i)=>{const s=SP[f.k][SP[f.k].length>1?(Math.floor(clock*1.2+i)&1):0];img(s,f.x,H-SAND+dune(f.x+8)-s.height+4)});
+  img(SP.chest[hover===chest?1:Math.floor(clock/3)&1],chest.x,chest.y);label('About me',(chest.x+15)*U,(chest.y+31)*U,16,'#fff');
+  small.forEach(s=>s!==hook?.got&&img(SP[s.k][fr],s.x,s.y,s.dir<0));
+  jelly.forEach(j=>img(SP.jelly[Math.floor(clock*1.5)&1],j.x,j.y+Math.sin(clock+j.q*9)*3));
+  const t=tip(),bobY=calm?0:Math.round(Math.sin(clock*1.5));
+  const hx=t.x,hy=hook?hook.y:t.y+8+bobY;
+  cx.fillStyle='#fffaf0';cx.fillRect(Math.round(hx)*U,(t.y+bobY)*U,2,(hy-t.y-bobY)*U);
+  fish.forEach(f=>{const on=hook?.got===f;img(SP[f.p.id][fr],on?hx-f.w/2:f.x,on?hy+4:f.y+Math.sin(clock*1.3+f.ph)*1.5-f.h/2,f.dir<0)});
+  if(hook?.got?.k)img(SP[hook.got.k][fr],hx-6,hy+5);
+  img(SP.hook[0],hx-4,hy);
+  img(SP.boat[0],boat,S-34+bobY);
+  cx.fillStyle='#17778f';for(let x=-(Math.floor(clock*3)%10);x<W;x+=10)cx.fillRect(x*U,(S-1)*U,5*U,U);
+  fish.forEach(f=>{if(hook?.got===f)return;const big=U<4?15:18;label(f.p.name+(caught.has(f.p.id)?' ★':''),(f.x+f.w/2)*U,(f.y+f.h/2)*U+big*.75,hover===f?big+3:big,hover===f?'#f6d55c':'#fff')});
+  pop.forEach(p=>label(p.t,p.x*U,p.y*U,24,p.c));
+}
+function step(dt){
+  clock+=dt;
+  const roam=(f,lo,hi)=>{f.x+=f.dir*f.v*dt;if(f.x<lo)f.dir=1;if(f.x>hi-f.w)f.dir=-1};
+  fish.forEach(f=>{if(hook?.want!==f&&hook?.got!==f&&hover!==f)roam(f,3,W-3)});
+  small.forEach(s=>{if(hook?.got!==s)roam(s,-16,W+16)});jelly.forEach(j=>roam(j,2,W-2));
+  if(Math.random()<dt*1.6)bubbles.push({x:rnd(0,W),y:H-SAND,s:Math.random()<.3?2:1,v:rnd(8,18)});
+  bubbles.forEach(b=>b.y-=b.v*dt);bubbles=bubbles.filter(b=>b.y>S+3);
+  pop.forEach(p=>{p.y-=9*dt;p.l-=dt});pop=pop.filter(p=>p.l>0);
+  const lim=x=>Math.min(Math.max(x,-ROD[0]+4),W-ROD[0]-4);
+  if(!hook){if(keys.ArrowLeft)boat=lim(boat-70*dt);if(keys.ArrowRight)boat=lim(boat+70*dt);return}
+  const h=hook;
+  if(h.to!=null){const d=h.to-boat,m=Math.max(240,W*1.4)*dt;boat=lim(Math.abs(d)<m?h.to:boat+Math.sign(d)*m)}
+  if(!h.up){
+    if(h.to!=null&&Math.abs(boat-lim(h.to))>14)return;
+    h.y+=210*dt;const x=tip().x;
+    if(h.want){if(h.y>=h.want.y-3){h.got=h.want;h.want=null;h.up=true}}
+    else{const hit=(o,cy)=>x>o.x&&x<o.x+o.w&&h.y+6>cy-o.h/2&&h.y<cy+o.h/2;
+      const j=jelly.find(o=>hit(o,o.y+12));
+      if(j){pts=Math.max(0,pts-20);pop.push({t:'−20',x,y:h.y,l:1.2,c:'#ffb3d1'});say('Zapped by a jellyfish. That cost you 20.');h.up=true;tally()}
+      else h.got=fish.find(o=>hit(o,o.y))||small.find(o=>hit(o,o.y+4))||null;
+      if(h.got||h.y>=h.end)h.up=true}
+  }else{h.y-=230*dt;if(h.y<=tip().y+8)land()}
+}
+function land(){
+  const g=hook.got;hook=null;if(!g)return;
+  if(g.p)return open(g.p);
+  pts+=10;pop.push({t:'+10',x:tip().x,y:S-6,l:1.2,c:'#f6d55c'});say('A little one. Ten points.');tally();
+  g.x=g.dir>0?-15:W+2;g.q=Math.random();g.y=S+15+g.q*(H-SAND-S-31);
+}
+function open(p){
+  const fresh=!caught.has(p.id);if(fresh){caught.add(p.id);pts+=100;tally()}
+  say(caught.size===PROJECTS.length?'That is every project in the reef. Nice fishing!':fresh?`${p.name} caught, 100 points. ${PROJECTS.length-caught.size} still out there.`:`${p.name} again. It remembers you.`);
+  const c=$('c-fish'),s=SP[p.id][0];c.width=s.width;c.height=s.height;c.style.width=s.width*5+'px';c.getContext('2d').drawImage(s,0,0);
+  $('c-name').textContent=p.name;$('c-kind').textContent=`${p.kind}, caught as a ${p.fish.toLowerCase()}`;$('c-text').textContent=p.text;$('c-fact').textContent=p.fact;
+  $('c-tools').replaceChildren(...p.tools.map(t=>Object.assign(document.createElement('li'),{textContent:t})));
+  $('c-repo').href=p.repo;$('c-demo').hidden=!p.demo;if(p.demo)$('c-demo').href=p.demo;
+  if($('list').open)$('list').close();if(!$('card').open)$('card').showModal();$('card').scrollTop=0;
+}
+function cast(f,x,y){
+  if(hook){if(hook.got?.p||hook.want){const g=hook.got||hook.want;hook=null;open(g.p)}return}
+  if(f&&calm)return open(f.p);
+  hook={y:tip().y+8,want:f||null,got:null,up:false,to:f?f.x+f.w/2-ROD[0]:x!=null?x-ROD[0]:null,end:y??H-SAND-6};
+}
+const at=e=>{const r=sea.getBoundingClientRect();return{x:(e.clientX-r.left)/U,y:(e.clientY-r.top)/U}};
+const find=({x,y})=>{let b=null,d=1e9;for(const f of fish){const dx=Math.abs(x-f.x-f.w/2),dy=Math.abs(y-f.y-2);if(dx<f.w/2+5&&dy<f.h/2+5&&dx+dy*1.6<d){d=dx+dy*1.6;b=f}}
+  return b||(x>chest.x-3&&x<chest.x+33&&y>chest.y-3&&y<chest.y+33?chest:null)};
+sea.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;hover=find(at(e));sea.style.cursor=hover?'pointer':'crosshair';if(calm)draw()});
+sea.addEventListener('pointerleave',()=>{hover=null;if(calm)draw()});
+sea.addEventListener('click',e=>{const q=at(e),f=find(q);if(e.pointerType==='touch')hover=null;
+  if(f===chest)location.hash='about';else if(f)cast(f);else if(q.y>S)cast(null,q.x,Math.min(q.y,H-SAND-6));if(calm)wake()});
+sea.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))keys[e.key]=true;if(e.key===' '||e.key==='ArrowDown'||e.key==='Enter')cast();if(/^Arrow| /.test(e.key))e.preventDefault();if(calm)wake()});
+addEventListener('keyup',e=>delete keys[e.key]);addEventListener('blur',()=>keys={});
+/* With reduced motion the reef holds still except while you fish. */
+function wake(){if(!running&&!$('reef').hidden){running=true;last=performance.now();requestAnimationFrame(loop)}}
+function loop(t){if(!running)return;const busy=$('card').open||$('list').open;
+  const dt=Math.min((t-last)/1000,.05);last=t;if(!busy)step(dt);draw();
+  if($('reef').hidden||calm&&!hook&&!pop.length&&!Object.keys(keys).length){running=false;return}requestAnimationFrame(loop)}
+
+/* ---- list, dialogs, pages ---- */
+$('all').replaceChildren(...[...PROJECTS].sort((a,b)=>a.depth-b.depth).map(p=>{const li=document.createElement('li'),b=document.createElement('button'),s=SP[p.id][0],c=canvas(s.width,s.height),d=document.createElement('div');
+  c.getContext('2d').drawImage(s,0,0);c.style.width=s.width*2+'px';d.append(Object.assign(document.createElement('b'),{textContent:p.name}),Object.assign(document.createElement('span'),{textContent:p.fact}));b.append(c,d);b.onclick=()=>open(p);li.append(b);return li}));
+$('b-list').onclick=()=>$('list').showModal();
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
+function shore(){const c=$('shore'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const u=w<640?3:4,A=Math.ceil(w/u),B=Math.ceil(h/u),s=B-26;c.width=A;c.height=B;c.style.imageRendering='pixelated';
+  const g=c.getContext('2d'),b=paint(A,B,s,0,Math.round(A*.5));
+  for(let y=s;y<B;y++)for(let x=0;x<A;x++){const d=y-s;if(d<2||d>=15||Math.abs(x-Math.round(A*.5))>=15-d){const q=b.getContext('2d');q.fillStyle=pick(['#17778f','#1a6893','#1d5896','#214a97'],d/24,x,y);q.fillRect(x,y,1,1)}}
+  g.drawImage(b,0,0);g.drawImage(SP.cloud[0],Math.round(A*.72),6);g.drawImage(SP.cloud[0],Math.round(A*.4),2);const bx=Math.min(A-62,Math.round(A*.72));g.drawImage(SP.boat[0],bx,s-34);g.fillStyle='#fffaf0';g.fillRect(bx+ROD[0],s-34+ROD[1],1,46)}
+function route(focus){const ab=location.hash==='#about';$('about').hidden=!ab;$('reef').hidden=ab;document.title=ab?'About Snigdha':"Snigdha's reef";
+  if(ab){document.querySelectorAll('dialog[open]').forEach(d=>d.close());running=false;scrollTo(0,0);shore();if(focus)$('a-h').focus({preventScroll:true})}
+  else{size();if(!calm)wake();if(focus)sea.focus({preventScroll:true});const p=PROJECTS.find(q=>'#'+q.id===location.hash);if(p)open(p)}}
+addEventListener('hashchange',()=>route(true));
+const ro=new ResizeObserver(()=>{$('reef').hidden?shore():size()});ro.observe(document.body);
+document.fonts?.ready.then(()=>draw());
+tally();route(false);
+}
+</script>
+</body>
+</html>
